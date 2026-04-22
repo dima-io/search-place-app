@@ -1,59 +1,130 @@
-# SearchPlacesApp
+# Place Search App
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.7.
+A modern Angular application that allows users to search for places using the Google Places API (New), view detailed information, leave reviews, and manage a personal wishlist.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- 🔍 **Place Search** — search for any place by name using Google Places Text Search API
+- 🖼️ **Photo Gallery** — browse place photos via PrimeNG Galleria
+- ⭐ **Reviews** — view Google reviews merged with your own local reviews
+- ✍️ **Leave a Review** — add your own review with a star rating (stored in localStorage)
+- ❤️ **Wishlist** — save and manage your favourite places
+- ⚡ **Request Caching** — repeated searches are cached for 10 minutes to avoid redundant API calls
+
+## Tech Stack
+
+- [Angular 21](https://angular.dev/) — standalone components, signals, computed
+- [PrimeNG 21](https://primeng.org/) — UI components (Galleria, Button, Rating, InputText)
+- [PrimeFlex](https://primeflex.org/) — utility CSS classes
+- [Google Places API (New)](https://developers.google.com/maps/documentation/places/web-service/overview) — place search and details
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Angular CLI
+- Google Cloud account
+
+### Installation
+
+```bash
+git clone https://github.com/your-username/place-search-app.git
+cd place-search-app
+npm install
+```
+
+### Getting a Google API Key
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com)
+2. Create a new project or select an existing one
+3. Go to **APIs & Services → Library**
+4. Search for **Places API (New)** and click **Enable**
+5. Go to **APIs & Services → Credentials**
+6. Click **Create Credentials → API Key**
+7. Copy the generated key
+
+> ⚠️ It is recommended to restrict your API key under **API restrictions** to only allow **Places API (New)**
+
+### Environment Setup
+
+Create the file `src/environments/environment.ts` (use `environment.example.ts` as a template):
+
+```bash
+cp src/environments/environment.example.ts src/environments/environment.ts
+```
+
+Then fill in your API key:
+
+```typescript
+export const environment = {
+  production: false,
+  googleApiKey: 'YOUR_GOOGLE_API_KEY_HERE',
+};
+```
+
+> ⚠️ Never commit this file — it is listed in `.gitignore`
+
+### Proxy Configuration
+
+The app proxies requests to Google Places API to avoid CORS issues. Make sure `proxy.conf.json` exists in the project root:
+
+```json
+{
+  "/google-api": {
+    "target": "https://places.googleapis.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/google-api": ""
+    }
+  }
+}
+```
+
+### Running the App
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open [http://localhost:4200](http://localhost:4200)
 
-## Code scaffolding
+## Project Structure
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```
+src/app/
+├── components/
+│   ├── search-places/       # Search input with button
+│   ├── detail-page/         # Place details, gallery, reviews
+│   └── add-review/          # Review form with validation
+├── pages/
+│   ├── home/                # Main search page
+│   └── wishlist/            # Saved places page
+├── services/
+│   ├── places.service.ts    # Google Places API + cache
+│   ├── add-review.service.ts
+│   └── wishlist.service.ts
+├── models/
+│   └── place.interface.ts
+└── utils/
+    └── get-image-url.ts     # Builds Google photo URLs
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Caching
 
-```bash
-ng generate --help
+Search results are cached in memory for **10 minutes**. Repeated searches with the same query will not trigger a new API request.
+
+```
+First search "coffee Kyiv"  → API request → cached
+Second search "coffee Kyiv" → served from cache (no request)
+After 10 min                → cache expired → new API request
 ```
 
-## Building
+## Local Reviews
 
-To build the project run:
+Since Google Places API does not support writing reviews, user reviews are stored in `localStorage` and merged with Google reviews in the UI.
 
-```bash
-ng build
-```
+## License
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+MIT

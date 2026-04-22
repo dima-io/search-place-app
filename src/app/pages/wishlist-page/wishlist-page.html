@@ -1,0 +1,27 @@
+<div class="container">
+  <h1 class="text-2xl font-bold text-900">Wishlist ({{ wishlistService.count() }})</h1>
+
+  @if (!wishlistService.wishlist().length) {
+    <p class="text-500">The list is empty. Add some places!</p>
+  }
+
+  <div class="grid mt-3">
+    @for (place of wishlistService.wishlist(); track place.id) {
+      <div class="col-12 md:col-4">
+        <div class="border-1 border-200 border-round p-3 flex flex-column gap-2">
+          <h2 class="text-lg font-bold text-900 m-0">{{ place.displayName.text }}</h2>
+          @if (place.rating) {
+            <p class="text-500 m-0">⭐ {{ place.rating }} / 5</p>
+          }
+          <p-button
+            label="Remove"
+            severity="danger"
+            icon="pi pi-trash"
+            size="small"
+            (onClick)="wishlistService.toggle(place)"
+          />
+        </div>
+      </div>
+    }
+  </div>
+</div>

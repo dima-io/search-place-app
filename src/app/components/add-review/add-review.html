@@ -1,0 +1,42 @@
+<div class="flex flex-column gap-3 border-1 border-200 border-round p-3">
+  <h3 class="text-lg font-semibold text-900 m-0">Leave a Review</h3>
+
+  <div class="flex flex-column gap-1">
+    <input
+      pInputText
+      placeholder="Your name"
+      [value]="author()"
+      (input)="setAuthor($event)"
+      [class.ng-invalid]="authorError"
+      [class.ng-dirty]="authorError"
+    />
+    @if (authorError) {
+      <small class="text-red-500">Enter your name</small>
+    }
+  </div>
+
+  <div class="flex flex-column gap-1">
+    <p-rating [ngModel]="rating()" (ngModelChange)="rating.set($event)" />
+    @if (ratingError) {
+      <small class="text-red-500">Select a rating</small>
+    }
+  </div>
+
+  <div class="flex flex-column gap-1">
+    <textarea
+      pTextarea
+      placeholder="Your review..."
+      rows="4"
+      style="width: 100%"
+      [value]="text()"
+      (input)="setText($event)"
+      [class.ng-invalid]="textError"
+      [class.ng-dirty]="textError"
+    ></textarea>
+    @if (textError) {
+      <small class="text-red-500">Enter your review</small>
+    }
+  </div>
+
+  <p-button label="Submit" icon="pi pi-send" (onClick)="submit()" />
+</div>

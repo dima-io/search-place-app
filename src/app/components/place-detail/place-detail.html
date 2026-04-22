@@ -1,0 +1,61 @@
+<div class="grid">
+  <div class="col-12 md:col-7">
+    <p-galleria
+      [value]="images()"
+      [responsiveOptions]="responsiveOptions"
+      [containerStyle]="{ width: '100%', height: '100%' }"
+      [numVisible]="7"
+      [circular]="true"
+    >
+      <ng-template #item let-item>
+        <img [src]="item.itemImageSrc" alt="Place photo" style="width: 100%; display: block" />
+      </ng-template>
+      <ng-template #thumbnail let-item>
+        <img [src]="item.thumbnailImageSrc" alt="Thumbnail" style="width: 100%; display: block" />
+      </ng-template>
+    </p-galleria>
+  </div>
+
+  <div class="col-12 md:col-5">
+    <div class="flex align-items-center justify-content-between mb-3">
+      @if (place().displayName.text) {
+        <h1 class="text-2xl font-bold text-900 m-0">{{ place().displayName.text }}</h1>
+      }
+      <p-button
+        [label]="isWishlisted() ? 'В wishlist' : 'Add to wishlist'"
+        [icon]="isWishlisted() ? 'pi pi-check' : 'pi pi-plus'"
+        [severity]="isWishlisted() ? 'danger' : 'secondary'"
+        (onClick)="wishlistService.toggle(place())"
+      />
+    </div>
+
+    @if (place().rating) {
+      <p class="text-lg text-500 m-0">⭐ {{ place().rating }} / 5</p>
+    }
+
+    @if (place().editorialSummary?.text) {
+      <p class="text-base text-500">{{ place().editorialSummary?.text }}</p>
+    }
+
+    @if (allReviews().length) {
+      <section aria-label="Відгуки">
+        <h2 class="text-xl font-semibold text-800">Reviws</h2>
+        @for (review of allReviews(); track review.date) {
+          <article class="border-1 border-200 border-round p-3 flex flex-column gap-1 mb-2">
+            <div class="flex align-items-center justify-content-between">
+              <span class="font-semibold text-900">{{ review.author }}</span>
+              <span class="text-yellow-500">⭐ {{ review.rating }}</span>
+            </div>
+            <small class="text-400">{{ review.date }}</small>
+            <p class="text-700 m-0">{{ review.text }}</p>
+            @if (review.source === 'local') {
+              <small class="text-blue-500">Your review</small>
+            }
+          </article>
+        }
+      </section>
+    }
+
+    <app-add-review [placeId]="place().id" (added)="onReviewAdded()" />
+  </div>
+</div>

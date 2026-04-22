@@ -1,0 +1,7 @@
+<app-search-places (results)="getResults($event)" />
+
+@if (selectedPlace()) {
+  <section aria-label="Place Details" class="mt-3">
+    <app-place-detail [place]="selectedPlace()!" />
+  </section>
+}
